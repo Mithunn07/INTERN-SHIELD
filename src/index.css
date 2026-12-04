@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #FAF9F6;
+  --background-rgb: 250 249 246;
+  --surface: #FFFFFF;
+  --surface-rgb: 255 255 255;
+  --foreground: #18181B;
+  --foreground-rgb: 24 24 27;
+  --primary: #FF5A36;
+  --primary-rgb: 255 90 54;
+  --primary-hover: #E54825;
+  --primary-hover-rgb: 229 72 37;
+  --primary-soft: rgba(255, 90, 54, 0.08);
+  --success: #059669;
+  --success-rgb: 5 150 105;
+  --success-soft: rgba(5, 150, 105, 0.08);
+  --danger: #E11D48;
+  --danger-rgb: 225 29 72;
+  --danger-soft: rgba(225, 29, 72, 0.08);
+  --warning: #B45309;
+  --warning-rgb: 180 83 9;
+  --warning-soft: rgba(180, 83, 9, 0.08);
+  --muted: #52525B;
+  --muted-rgb: 82 82 91;
+  --border: #E4E4E7;
+  --border-rgb: 228 228 231;
+  --border-strong: #18181B;
+  --border-strong-rgb: 24 24 27;
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+  }
+}
+
+@layer components {
+  .editorial-card {
+    @apply bg-surface border border-border rounded-xl;
+  }
+
+  .editorial-card-strong {
+    @apply bg-surface border border-border-strong rounded-xl;
+  }
+
+  .btn-coral {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-charcoal {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .input-field {
+    @apply w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition-colors focus:border-foreground focus:outline-none focus:ring-1 focus:ring-foreground;
+  }
+}
+
+/* Subtle editorial grid background accent */
+.bg-editorial-grid {
+  background-image: linear-gradient(to right, rgba(24, 24, 27, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 24, 27, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}

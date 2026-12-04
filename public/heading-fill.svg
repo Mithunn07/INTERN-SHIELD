@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18181B" />
+      <stop offset="52%" stop-color="#27272A" />
+      <stop offset="100%" stop-color="#18181B" />
+    </linearGradient>
+    <radialGradient id="coralGlow" cx="32%" cy="45%" r="48%">
+      <stop offset="0%" stop-color="#FF5A36" stop-opacity="0.95" />
+      <stop offset="55%" stop-color="#FF5A36" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#18181B" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="coralSecondary" cx="76%" cy="55%" r="42%">
+      <stop offset="0%" stop-color="#FF5A36" stop-opacity="0.72" />
+      <stop offset="65%" stop-color="#E11D48" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#18181B" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1200" height="400" fill="url(#bg)" />
+  <rect width="1200" height="400" fill="url(#coralGlow)" />
+  <rect width="1200" height="400" fill="url(#coralSecondary)" />
+  <rect width="1200" height="400" fill="url(#grid)" />
+  <g stroke="#FF5A36" stroke-opacity="0.38" stroke-width="2" fill="none">
+    <path d="M -80 340 L 420 -40" />
+    <path d="M 180 420 L 680 -40" />
+    <path d="M 480 420 L 980 -40" />
+    <path d="M 780 420 L 1280 -40" />
+  </g>
+</svg>
+
