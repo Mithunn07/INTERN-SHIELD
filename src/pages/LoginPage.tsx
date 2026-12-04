@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Logo } from '@/components/Logo';
+import { EmailField } from '@/components/EmailField';
+import { validateEmailAddress } from '@/utils/emailValidation';
 
 export function LoginPage() {
   const { signIn, isConfigured, pendingResult } = useAuth();
@@ -15,19 +17,34 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const emailInputRef = useRef<HTMLInputElement>(null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setSubmitted(true);
 
     if (!isConfigured) {
       setError('Supabase authentication is not configured in environment variables.');
       return;
     }
 
+    const emailCheck = validateEmailAddress(email);
+    if (!emailCheck.valid) {
+      setError(emailCheck.error);
+      emailInputRef.current?.focus();
+      return;
+    }
+
+    if (!password) {
+      setError('Please enter your password.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      await signIn(email.trim(), password);
+      await signIn(emailCheck.normalized, password);
       const destination = from || (pendingResult ? '/results' : '/dashboard');
       navigate(destination, { replace: true });
     } catch (err) {
@@ -54,7 +71,7 @@ export function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
           {error && (
             <div
               role="alert"
@@ -65,21 +82,13 @@ export function LoginPage() {
             </div>
           )}
 
-          <div>
-            <label htmlFor="login-email" className="block text-xs font-semibold text-foreground">
-              Email Address
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@university.edu"
-              className="input-field mt-1.5"
-            />
-          </div>
+          <EmailField
+            id="login-email"
+            value={email}
+            onChange={setEmail}
+            submitted={submitted}
+            inputRef={emailInputRef}
+          />
 
           <div>
             <div className="flex items-center justify-between">

@@ -1,9 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2, Lock, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Logo } from '@/components/Logo';
 import { CoralSpecularButton } from '@/components/CoralSpecularButton';
+import { EmailField } from '@/components/EmailField';
+import { validateEmailAddress } from '@/utils/emailValidation';
 
 type AuthTab = 'login' | 'signup';
 
@@ -19,19 +21,35 @@ export function AuthPortalPage({ defaultTab = 'login' }: { defaultTab?: AuthTab 
   const [error, setError] = useState<string | null>(null);
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const emailInputRef = useRef<HTMLInputElement>(null);
 
   function switchTab(next: AuthTab) {
     setTab(next);
     setError(null);
     setConfirmationSent(false);
+    setSubmitted(false);
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setSubmitted(true);
 
     if (!isConfigured) {
       setError('Supabase authentication is not configured in environment variables.');
+      return;
+    }
+
+    const emailCheck = validateEmailAddress(email);
+    if (!emailCheck.valid) {
+      setError(emailCheck.error);
+      emailInputRef.current?.focus();
+      return;
+    }
+
+    if (tab === 'login' && !password) {
+      setError('Please enter your password.');
       return;
     }
 
@@ -49,10 +67,10 @@ export function AuthPortalPage({ defaultTab = 'login' }: { defaultTab?: AuthTab 
     setSubmitting(true);
     try {
       if (tab === 'login') {
-        await signIn(email.trim(), password);
+        await signIn(emailCheck.normalized, password);
         navigate(pendingResult ? '/results' : '/dashboard', { replace: true });
       } else {
-        const { needsConfirmation } = await signUp(email.trim(), password, fullName.trim());
+        const { needsConfirmation } = await signUp(emailCheck.normalized, password, fullName.trim());
         if (needsConfirmation) {
           setConfirmationSent(true);
         } else {
@@ -172,7 +190,7 @@ export function AuthPortalPage({ defaultTab = 'login' }: { defaultTab?: AuthTab 
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+                <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
                   {error && (
                     <div
                       role="alert"
@@ -203,24 +221,13 @@ export function AuthPortalPage({ defaultTab = 'login' }: { defaultTab?: AuthTab 
                     </div>
                   )}
 
-                  <div>
-                    <label
-                      htmlFor="portal-email"
-                      className="block text-xs font-semibold text-foreground"
-                    >
-                      Email Address
-                    </label>
-                    <input
-                      id="portal-email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@university.edu"
-                      className="input-field mt-1.5"
-                    />
-                  </div>
+                  <EmailField
+                    id="portal-email"
+                    value={email}
+                    onChange={setEmail}
+                    submitted={submitted}
+                    inputRef={emailInputRef}
+                  />
 
                   <div>
                     <div className="flex items-center justify-between">
