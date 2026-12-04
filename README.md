@@ -77,13 +77,7 @@ InternShield AI runs cleanly locally without purchasing any API subscriptions:
 
 #### Frontend Environment Variables
 
-Copy `.env.example` to `.env`:
-
-```bash
-cp .env.example .env
-```
-
-Set your public Supabase credentials:
+Create a `.env` file in the project root and set your public Supabase credentials:
 
 ```env
 VITE_SUPABASE_URL=https://your-project-ref.supabase.co
