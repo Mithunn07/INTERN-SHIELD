@@ -63,7 +63,8 @@ CRITICAL SECURITY RULES:
    - "urgency_pressure": Artificial deadlines, countdowns, "pay within 2 hours", or pressure to accept immediately before verifying.
    - "personal_email": Recruiter/offer uses free personal webmail domains (e.g., gmail.com, yahoo.com, outlook.com, hotmail.com) instead of an official corporate domain. Note: local parts may appear as [redacted-email]@domain.com.
    - "vague_role": Missing or generic responsibilities, unclear team/manager, or vague "work from home easy tasks" descriptions.
-5. If the text does not look like an internship offer or lacks enough context to evaluate, set "sufficient_information" to false.`;
+5. If the text does not look like an internship offer or lacks enough context to evaluate, set "sufficient_information" to false.
+6. Precision rule: Only mark "detected": true when there is clear, direct textual evidence in <UNTRUSTED_OFFER_TEXT>. Do not flag standard corporate domains (e.g., @company.com) as "personal_email", and do not flag offers that describe real interviews/assessments as "no_assessment".`;
 
 const GEMINI_RESPONSE_SCHEMA = {
   type: 'OBJECT',
@@ -121,9 +122,29 @@ const GEMINI_RESPONSE_SCHEMA = {
   required: ['sufficient_information', 'summary', 'flags', 'positive_observations'],
 };
 
+const DEFAULT_FREE_TIER_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.6-flash',
+  'gemini-2.5-flash',
+];
+
+function extractJsonText(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('```')) {
+    return trimmed.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+  }
+  return trimmed;
+}
+
 async function callGemini(redactedText: string, apiKey: string): Promise<RawGeminiAnalysis> {
-  const model = Deno.env.get('GEMINI_MODEL') || 'gemini-2.5-flash';
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const configuredModel = Deno.env.get('GEMINI_MODEL')?.trim();
+  const candidateModels = Array.from(
+    new Set(
+      configuredModel
+        ? [configuredModel, ...DEFAULT_FREE_TIER_MODELS]
+        : DEFAULT_FREE_TIER_MODELS
+    )
+  );
 
   const payload = {
     systemInstruction: {
@@ -146,25 +167,45 @@ async function callGemini(redactedText: string, apiKey: string): Promise<RawGemi
     },
   };
 
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
+  let lastError = 'Gemini API request failed.';
 
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Gemini API request failed (${response.status}): ${errText.slice(0, 300)}`);
+  for (let i = 0; i < candidateModels.length; i += 1) {
+    const model = candidateModels[i];
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      lastError = `Gemini API request failed (${response.status} on ${model}): ${errText.slice(0, 300)}`;
+      const isRetryableFreeTierModelError =
+        (response.status === 404 || response.status === 429 || response.status === 503) &&
+        i < candidateModels.length - 1;
+      if (isRetryableFreeTierModelError) {
+        continue;
+      }
+      throw new Error(lastError);
+    }
+
+    const data = await response.json();
+    const parts = Array.isArray(data?.candidates?.[0]?.content?.parts)
+      ? (data.candidates[0].content.parts as Array<{ text?: unknown; thought?: boolean }>)
+      : [];
+    const textPart = parts.find((part) => !part?.thought && typeof part?.text === 'string');
+    const rawText = typeof textPart?.text === 'string' ? textPart.text : null;
+
+    if (!rawText) {
+      throw new Error('Gemini API returned an empty or malformed response.');
+    }
+
+    return JSON.parse(extractJsonText(rawText)) as RawGeminiAnalysis;
   }
 
-  const data = await response.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText || typeof rawText !== 'string') {
-    throw new Error('Gemini API returned an empty or malformed response.');
-  }
-
-  const parsed = JSON.parse(rawText) as RawGeminiAnalysis;
-  return parsed;
+  throw new Error(lastError);
 }
 
 Deno.serve(async (req: Request) => {
