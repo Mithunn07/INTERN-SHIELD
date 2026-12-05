@@ -20,8 +20,12 @@ dist-ssr
 supabase/.branches
 supabase/.temp
 
+# Vercel local link metadata
+.vercel
+
 # Editor
 .vscode/*
 !.vscode/extensions.json
 .DS_Store
 
+.env*
