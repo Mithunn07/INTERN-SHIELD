@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
-  BookOpen,
   Check,
   ClipboardList,
   Eye,
@@ -262,7 +261,7 @@ export function DashboardPage() {
       )}
 
       {/* Platform Quick Access Tools */}
-      <section className="mt-6 grid gap-4 sm:grid-cols-3" aria-label="Verification Workspace Tools">
+      <section className="mt-6 grid gap-4 sm:grid-cols-2" aria-label="Verification Workspace Tools">
         <Link
           to="/tracker"
           className="editorial-card flex items-start gap-3.5 p-4 transition-colors hover:border-foreground"
@@ -289,21 +288,6 @@ export function DashboardPage() {
             <p className="font-heading text-sm font-bold text-foreground">Compare Offers</p>
             <p className="mt-0.5 text-xs text-muted">
               Compare risk scores, stipends, duration, and learning value side by side.
-            </p>
-          </div>
-        </Link>
-
-        <Link
-          to="/awareness"
-          className="editorial-card flex items-start gap-3.5 p-4 transition-colors hover:border-foreground"
-        >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
-            <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
-          </div>
-          <div>
-            <p className="font-heading text-sm font-bold text-foreground">Scam Awareness Centre</p>
-            <p className="mt-0.5 text-xs text-muted">
-              Explore fraud playbooks, warning signs, and interactive verification quizzes.
             </p>
           </div>
         </Link>

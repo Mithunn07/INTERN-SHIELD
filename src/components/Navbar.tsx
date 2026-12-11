@@ -10,7 +10,6 @@ import {
   FileSearch,
   GitCompareArrows,
   ClipboardList,
-  ShieldAlert,
   Settings,
 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
@@ -62,21 +61,19 @@ export function Navbar() {
     ? [
         { label: 'Login', href: '/login' },
         { label: 'Sign Up', href: '/signup' },
-        { label: 'Scam Centre', href: '/awareness' },
       ]
     : isLanding
     ? [
         { label: 'Home', href: '#home' },
         { label: 'How It Works', href: '#how-it-works' },
         { label: 'Features', href: '#features' },
-        { label: 'Scam Centre', href: '/awareness' },
+        { label: 'About', href: '#about' },
       ]
     : [
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Tracker', href: '/tracker' },
         { label: 'Compare', href: '/compare' },
         { label: 'History', href: '/history' },
-        { label: 'Scam Centre', href: '/awareness' },
       ];
 
   const activeHref = !user
@@ -271,14 +268,6 @@ export function Navbar() {
                   Assessment History
                 </Link>
                 <Link
-                  to="/awareness"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-background"
-                >
-                  <ShieldAlert className="h-4 w-4 text-primary" />
-                  Scam Awareness Centre
-                </Link>
-                <Link
                   to="/settings"
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-background"
@@ -296,32 +285,22 @@ export function Navbar() {
                 </button>
               </>
             ) : (
-              <>
+              <div className="mt-2 grid grid-cols-2 gap-2">
                 <Link
-                  to="/awareness"
+                  to="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-background"
+                  className="btn-outline text-center"
                 >
-                  <ShieldAlert className="h-4 w-4 text-primary" />
-                  Scam Awareness Centre
+                  Login
                 </Link>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileOpen(false)}
-                    className="btn-outline text-center"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    to="/signup"
-                    onClick={() => setMobileOpen(false)}
-                    className="btn-coral text-center"
-                  >
-                    Get Started
-                  </Link>
-                </div>
-              </>
+                <Link
+                  to="/signup"
+                  onClick={() => setMobileOpen(false)}
+                  className="btn-coral text-center"
+                >
+                  Get Started
+                </Link>
+              </div>
             )}
           </div>
         </div>

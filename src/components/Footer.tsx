@@ -41,11 +41,6 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/awareness" className="hover:text-foreground">
-                  Scam Awareness Centre
-                </Link>
-              </li>
-              <li>
                 <Link to="/history" className="hover:text-foreground">
                   Assessment History
                 </Link>

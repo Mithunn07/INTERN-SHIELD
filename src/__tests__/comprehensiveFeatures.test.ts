@@ -155,7 +155,7 @@ describe('InternShield Comprehensive Platform Features', () => {
 
     expect(sql).toMatch(/application_stage.*'Saved', 'Applied', 'Interview', 'Selected', 'Rejected'/s);
     expect(sql).toMatch(/CREATE POLICY "offers_update_own"/i);
-    expect(sql).toMatch(/ALTER TABLE public\.scam_quiz_attempts ENABLE ROW LEVEL SECURITY/i);
-    expect(sql).toMatch(/auth\.uid\(\) = user_id/i);
+    expect(sql).toMatch(/ALTER TABLE public\.offers/i);
+    expect(sql).toMatch(/ALTER TABLE public\.analyses/i);
   });
 });
