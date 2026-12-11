@@ -4,26 +4,46 @@ import {
   AlertCircle,
   ArrowLeft,
   BookmarkCheck,
+  Briefcase,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ClipboardList,
+  Clock,
+  Download,
   FileSearch,
+  GitCompareArrows,
   LayoutDashboard,
   ShieldAlert,
+  Wallet,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { RiskBadge } from '@/components/RiskBadge';
 import { ScoreGauge } from '@/components/ScoreGauge';
 import { AssessmentHoloPass } from '@/components/AssessmentHoloPass';
+import { CompanyIntelligenceCard } from '@/components/CompanyIntelligenceCard';
+import { ExplainableOfferInspector } from '@/components/ExplainableOfferInspector';
 import {
   fetchAssessmentById,
+  hydrateAssessmentIntelligence,
   saveAssessmentToDatabase,
+  updateOfferApplicationTracking,
 } from '@/services/analysisService';
-import type { AnalysisResult } from '@/types/assessment';
+import type { AnalysisResult, ApplicationStage } from '@/types/assessment';
+import { downloadAssessmentPdf } from '@/utils/pdfReportGenerator';
 import { formatShortDate, getRiskVisualMeta } from '@/utils/riskFormatting';
 
 const DEFAULT_DISCLAIMER =
   'This assessment identifies potential warning signs and does not confirm whether an employer or internship offer is genuine. Always verify independently.';
+
+const APPLICATION_STAGES: ApplicationStage[] = [
+  'Saved',
+  'Applied',
+  'Interview',
+  'Selected',
+  'Rejected',
+];
 
 export function ResultsPage() {
   const { id } = useParams<{ id?: string }>();
@@ -42,6 +62,14 @@ export function ResultsPage() {
   const [saveError, setSaveError] = useState<string | null>(initialSaveError);
   const [savedId, setSavedId] = useState<string | null>(id ?? null);
   const [showRedactedText, setShowRedactedText] = useState(false);
+
+  // Application Tracker quick-edit state for saved offers
+  const [stage, setStage] = useState<ApplicationStage>('Saved');
+  const [appDate, setAppDate] = useState<string>('');
+  const [appNotes, setAppNotes] = useState<string>('');
+  const [trackingSaving, setTrackingSaving] = useState(false);
+  const [trackingSavedNotice, setTrackingSavedNotice] = useState<string | null>(null);
+  const [pdfNotice, setPdfNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) {
@@ -77,13 +105,22 @@ export function ResultsPage() {
             positive_observations: record.positive_observations,
             recommendations: record.recommendations,
             critical_warnings: record.critical_warnings,
+            company_intelligence: record.company_intelligence,
+            offer_metadata: record.offer_metadata,
+            explainable_highlights: record.explainable_highlights,
             redacted_text: record.redacted_text,
             source_type: record.source_type,
             disclaimer: DEFAULT_DISCLAIMER,
             created_at: record.created_at,
             saved_offer_id: record.offer_id,
             saved_analysis_id: record.id,
+            application_stage: record.application_stage,
+            application_date: record.application_date,
+            application_notes: record.application_notes,
           });
+          setStage(record.application_stage);
+          setAppDate(record.application_date ?? '');
+          setAppNotes(record.application_notes ?? '');
           setSavedId(record.id);
         }
       })
@@ -132,6 +169,36 @@ export function ResultsPage() {
     }
   }
 
+  async function handleSaveTracking() {
+    if (!report?.saved_offer_id) return;
+    setTrackingSaving(true);
+    setTrackingSavedNotice(null);
+    try {
+      const res = await updateOfferApplicationTracking(report.saved_offer_id, {
+        application_stage: stage,
+        application_date: appDate || null,
+        application_notes: appNotes,
+      });
+      setTrackingSavedNotice(
+        res.persistedToCloud
+          ? 'Application status synced to your Supabase tracker.'
+          : 'Saved locally in your browser tracker.'
+      );
+      window.setTimeout(() => setTrackingSavedNotice(null), 3500);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not update application status.');
+    } finally {
+      setTrackingSaving(false);
+    }
+  }
+
+  function handleDownloadPdf() {
+    if (!report) return;
+    const filename = downloadAssessmentPdf(report);
+    setPdfNotice(`Downloaded ${filename}`);
+    window.setTimeout(() => setPdfNotice(null), 3500);
+  }
+
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center">
@@ -174,6 +241,16 @@ export function ResultsPage() {
   const isInconclusive =
     report.assessment_status === 'inconclusive' || report.risk_level === 'Inconclusive';
 
+  const hydrated = hydrateAssessmentIntelligence({
+    redacted_text: report.redacted_text,
+    company_name: report.company_name ?? null,
+    flags: report.flags,
+    positive_observations: report.positive_observations,
+    company_intelligence: report.company_intelligence,
+    offer_metadata: report.offer_metadata,
+    explainable_highlights: report.explainable_highlights,
+  });
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Top Breadcrumb + Actions */}
@@ -198,6 +275,15 @@ export function ResultsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            className="btn-outline py-2 px-4 text-xs sm:text-sm"
+          >
+            <Download className="h-4 w-4 text-primary" />
+            Download PDF Report
+          </button>
+
           {savedId ? (
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-success/30 bg-success-soft px-3.5 py-2 text-xs font-semibold text-success">
               <BookmarkCheck className="h-4 w-4" />
@@ -224,6 +310,17 @@ export function ResultsPage() {
           )}
         </div>
       </div>
+
+      {pdfNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mb-5 flex items-center gap-2 rounded-lg border border-success/30 bg-success-soft px-4 py-2.5 text-xs font-semibold text-success"
+        >
+          <Check className="h-4 w-4 shrink-0" />
+          <span>{pdfNotice}</span>
+        </div>
+      )}
 
       {saveError && (
         <div
@@ -265,17 +362,65 @@ export function ResultsPage() {
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">{report.summary}</p>
 
+            {/* Extracted Offer Snapshot (Stipend, Duration, Workload) */}
+            <div className="mt-4 grid gap-3 rounded-lg border border-border bg-background p-3.5 sm:grid-cols-3">
+              <div className="flex items-center gap-2.5">
+                <Wallet className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted">
+                    Stipend
+                  </span>
+                  <span className="block truncate text-xs font-bold text-foreground">
+                    {hydrated.offer_metadata.stipend_display}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Clock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted">
+                    Duration
+                  </span>
+                  <span className="block truncate text-xs font-bold text-foreground">
+                    {hydrated.offer_metadata.duration}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Briefcase className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted">
+                    Workload / Mode
+                  </span>
+                  <span className="block truncate text-xs font-bold text-foreground">
+                    {hydrated.offer_metadata.workload}
+                  </span>
+                </div>
+              </div>
+            </div>
+
             {/* Score category legend */}
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-border pt-3 text-[11px] text-muted">
-              <span>
-                <strong className="text-success">0–29:</strong> Low Observed Risk
-              </span>
-              <span>
-                <strong className="text-warning">30–59:</strong> Elevated Risk
-              </span>
-              <span>
-                <strong className="text-danger">60–100:</strong> High Risk
-              </span>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-[11px] text-muted">
+              <div className="flex flex-wrap gap-x-5 gap-y-1.5">
+                <span>
+                  <strong className="text-success">0–29:</strong> Low Observed Risk
+                </span>
+                <span>
+                  <strong className="text-warning">30–59:</strong> Elevated Risk
+                </span>
+                <span>
+                  <strong className="text-danger">60–100:</strong> High Risk
+                </span>
+              </div>
+              {user && (
+                <Link
+                  to="/compare"
+                  className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                >
+                  <GitCompareArrows className="h-3.5 w-3.5" />
+                  Compare with Saved Offers
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -303,6 +448,16 @@ export function ResultsPage() {
           ))}
         </section>
       )}
+
+      {/* Feature 1: Company Verification Intelligence */}
+      <CompanyIntelligenceCard intelligence={hydrated.company_intelligence} />
+
+      {/* Feature 3: Explainable AI Sentence-Level Analysis */}
+      <ExplainableOfferInspector
+        redactedText={report.redacted_text}
+        highlights={hydrated.explainable_highlights}
+        analysisMode={report.analysis_mode}
+      />
 
       {/* C. Detected Indicators */}
       <section className="mt-8">
@@ -454,6 +609,83 @@ export function ResultsPage() {
         </aside>
       </div>
 
+      {/* Quick Application Tracker Card for Saved Offers */}
+      {savedId && report.saved_offer_id && (
+        <section className="mt-8 editorial-card p-6" aria-labelledby="quick-tracker-heading">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2">
+              <ClipboardList className="h-4 w-4 text-primary" aria-hidden="true" />
+              <h2 id="quick-tracker-heading" className="font-heading text-lg font-bold text-foreground">
+                Application Tracker Status
+              </h2>
+            </div>
+            <Link to="/tracker" className="text-xs font-semibold text-primary hover:underline">
+              Open Full Application Tracker &rarr;
+            </Link>
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-12">
+            <div className="sm:col-span-4">
+              <label htmlFor="report-stage" className="block text-xs font-semibold text-foreground">
+                Stage
+              </label>
+              <select
+                id="report-stage"
+                value={stage}
+                onChange={(e) => setStage(e.target.value as ApplicationStage)}
+                className="input-field mt-1.5"
+              >
+                {APPLICATION_STAGES.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="sm:col-span-4">
+              <label htmlFor="report-app-date" className="block text-xs font-semibold text-foreground">
+                Application / Interview Date
+              </label>
+              <input
+                id="report-app-date"
+                type="date"
+                value={appDate}
+                onChange={(e) => setAppDate(e.target.value)}
+                className="input-field mt-1.5"
+              />
+            </div>
+            <div className="sm:col-span-4 flex items-end">
+              <button
+                type="button"
+                onClick={() => void handleSaveTracking()}
+                disabled={trackingSaving}
+                className="btn-charcoal w-full py-2.5 text-xs"
+              >
+                {trackingSaving ? 'Saving...' : 'Save Tracker Update'}
+              </button>
+            </div>
+            <div className="sm:col-span-12">
+              <label htmlFor="report-app-notes" className="block text-xs font-semibold text-foreground">
+                Verification &amp; Follow-up Notes
+              </label>
+              <textarea
+                id="report-app-notes"
+                rows={2}
+                value={appNotes}
+                onChange={(e) => setAppNotes(e.target.value)}
+                placeholder="Record recruiter verification checks, interview feedback, or follow-up dates..."
+                className="input-field mt-1.5 resize-y"
+              />
+            </div>
+          </div>
+          {trackingSavedNotice && (
+            <p className="mt-3 text-xs font-semibold text-success" role="status">
+              {trackingSavedNotice}
+            </p>
+          )}
+        </section>
+      )}
+
       {/* Collapsible Redacted Offer Text */}
       <section className="mt-6 editorial-card">
         <button
@@ -461,7 +693,7 @@ export function ResultsPage() {
           onClick={() => setShowRedactedText((prev) => !prev)}
           className="flex w-full items-center justify-between px-6 py-4 text-left text-sm font-semibold text-foreground"
         >
-          <span>Reviewed &amp; Redacted Offer Text</span>
+          <span>Reviewed &amp; Redacted Offer Text (Raw View)</span>
           {showRedactedText ? (
             <ChevronUp className="h-4 w-4 text-muted" />
           ) : (
@@ -484,4 +716,3 @@ export function ResultsPage() {
     </div>
   );
 }
-

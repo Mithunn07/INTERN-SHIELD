@@ -1,10 +1,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import {
   createInconclusiveAssessment,
+  extractCompanyIntelligence,
   isInsufficientInput,
   normalizeOfferText,
   redactSensitiveInfo,
   scoreAndValidateAnalysis,
+  type ExternalVerificationSignals,
   type RawGeminiAnalysis,
   type SourceType,
 } from './engine.ts';
@@ -64,13 +66,30 @@ CRITICAL SECURITY RULES:
    - "personal_email": Recruiter/offer uses free personal webmail domains (e.g., gmail.com, yahoo.com, outlook.com, hotmail.com) instead of an official corporate domain. Note: local parts may appear as [redacted-email]@domain.com.
    - "vague_role": Missing or generic responsibilities, unclear team/manager, or vague "work from home easy tasks" descriptions.
 5. If the text does not look like an internship offer or lacks enough context to evaluate, set "sufficient_information" to false.
-6. Precision rule: Only mark "detected": true when there is clear, direct textual evidence in <UNTRUSTED_OFFER_TEXT>. Do not flag standard corporate domains (e.g., @company.com) as "personal_email", and do not flag offers that describe real interviews/assessments as "no_assessment".`;
+6. Precision rule: Only mark "detected": true when there is clear, direct textual evidence in <UNTRUSTED_OFFER_TEXT>. Do not flag standard corporate domains (e.g., @company.com) as "personal_email", and do not flag offers that describe real interviews/assessments as "no_assessment".
+7. Metadata rule: Extract "company_website", "recruiter_email_domain", and "offer_metadata" (stipend_display, duration, workload, work_mode, learning_opportunities) ONLY when directly stated in <UNTRUSTED_OFFER_TEXT>; leave missing fields null or empty.`;
 
 const GEMINI_RESPONSE_SCHEMA = {
   type: 'OBJECT',
   properties: {
     company_name: { type: 'STRING', nullable: true },
     role_title: { type: 'STRING', nullable: true },
+    company_website: { type: 'STRING', nullable: true },
+    recruiter_email_domain: { type: 'STRING', nullable: true },
+    offer_metadata: {
+      type: 'OBJECT',
+      nullable: true,
+      properties: {
+        stipend_display: { type: 'STRING', nullable: true },
+        duration: { type: 'STRING', nullable: true },
+        workload: { type: 'STRING', nullable: true },
+        work_mode: { type: 'STRING', nullable: true },
+        learning_opportunities: {
+          type: 'ARRAY',
+          items: { type: 'STRING' },
+        },
+      },
+    },
     sufficient_information: { type: 'BOOLEAN' },
     summary: { type: 'STRING' },
     flags: {
@@ -208,6 +227,68 @@ async function callGemini(redactedText: string, apiKey: string): Promise<RawGemi
   throw new Error(lastError);
 }
 
+const SAFE_PUBLIC_DOMAIN_REGEX = /^(?!localhost$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+
+function isPrivateOrReservedDomain(domain: string): boolean {
+  const lower = domain.toLowerCase();
+  if (
+    lower === 'localhost' ||
+    lower.endsWith('.local') ||
+    lower.endsWith('.internal') ||
+    lower.endsWith('.localhost') ||
+    /^(?:\d{1,3}\.){3}\d{1,3}$/.test(lower)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+async function verifyPublicDomainSignals(domain: string): Promise<ExternalVerificationSignals | undefined> {
+  const cleanDomain = domain.trim().toLowerCase();
+  if (!SAFE_PUBLIC_DOMAIN_REGEX.test(cleanDomain) || isPrivateOrReservedDomain(cleanDomain)) {
+    return undefined;
+  }
+
+  let dnsMxVerified: boolean | null = null;
+  let websiteReachable: boolean | null = null;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const dnsRes = await fetch(
+      `https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=MX`,
+      { signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (dnsRes.ok) {
+      const dnsData = await dnsRes.json();
+      dnsMxVerified = Array.isArray(dnsData?.Answer) && dnsData.Answer.length > 0;
+    }
+  } catch {
+    dnsMxVerified = null;
+  }
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const webRes = await fetch(`https://${cleanDomain}`, {
+      method: 'HEAD',
+      redirect: 'manual',
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    websiteReachable = webRes.status > 0 && webRes.status < 500;
+  } catch {
+    websiteReachable = false;
+  }
+
+  return {
+    checked_domain: cleanDomain,
+    dns_mx_verified: dnsMxVerified,
+    website_reachable: websiteReachable,
+  };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -299,10 +380,24 @@ Deno.serve(async (req: Request) => {
     }
 
     const geminiResult = await callGemini(redactedText, geminiApiKey);
+    const prelimIntel = extractCompanyIntelligence(
+      redactedText,
+      geminiResult.company_name ?? null,
+      geminiResult.company_website ?? null,
+      geminiResult.recruiter_email_domain ?? null
+    );
+    const targetDomain =
+      prelimIntel.website_domain ||
+      (prelimIntel.email_domain_type === 'corporate' ? prelimIntel.recruiter_email_domain : null);
+    const externalSignals = targetDomain
+      ? await verifyPublicDomainSignals(targetDomain)
+      : undefined;
+
     const finalAssessment = scoreAndValidateAnalysis(
       geminiResult,
       redactedText,
-      sourceType as SourceType
+      sourceType as SourceType,
+      externalSignals
     );
 
     return jsonResponse(finalAssessment, 200);

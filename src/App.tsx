@@ -12,6 +12,9 @@ import { DashboardPage } from '@/pages/DashboardPage';
 import { AnalyzePage } from '@/pages/AnalyzePage';
 import { ResultsPage } from '@/pages/ResultsPage';
 import { HistoryPage } from '@/pages/HistoryPage';
+import { ComparePage } from '@/pages/ComparePage';
+import { TrackerPage } from '@/pages/TrackerPage';
+import { AwarenessPage } from '@/pages/AwarenessPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
@@ -102,6 +105,23 @@ export function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/compare"
+              element={
+                <ProtectedRoute>
+                  <ComparePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/tracker"
+              element={
+                <ProtectedRoute>
+                  <TrackerPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/awareness" element={<AwarenessPage />} />
             <Route
               path="/settings"
               element={

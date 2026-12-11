@@ -1,6 +1,18 @@
 import { useState, type AnchorHTMLAttributes, type CSSProperties } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, LogOut, User, LayoutDashboard, History, FileSearch } from 'lucide-react';
+import {
+  Menu,
+  X,
+  LogOut,
+  User,
+  LayoutDashboard,
+  History,
+  FileSearch,
+  GitCompareArrows,
+  ClipboardList,
+  ShieldAlert,
+  Settings,
+} from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { CoralSpecularButton } from '@/components/CoralSpecularButton';
 import PillNav, { type PillNavItem } from '@/components/PillNav/PillNav';
@@ -50,19 +62,21 @@ export function Navbar() {
     ? [
         { label: 'Login', href: '/login' },
         { label: 'Sign Up', href: '/signup' },
+        { label: 'Scam Centre', href: '/awareness' },
       ]
     : isLanding
     ? [
         { label: 'Home', href: '#home' },
         { label: 'How It Works', href: '#how-it-works' },
         { label: 'Features', href: '#features' },
-        { label: 'About', href: '#about' },
+        { label: 'Scam Centre', href: '/awareness' },
       ]
     : [
-        { label: 'Analyze Offer', href: '/analyze' },
         { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Tracker', href: '/tracker' },
+        { label: 'Compare', href: '/compare' },
         { label: 'History', href: '/history' },
-        { label: 'Settings', href: '/settings' },
+        { label: 'Scam Centre', href: '/awareness' },
       ];
 
   const activeHref = !user
@@ -73,8 +87,8 @@ export function Navbar() {
     ? undefined
     : location.pathname.startsWith('/results/')
     ? '/history'
-    : location.pathname === '/results'
-    ? '/analyze'
+    : location.pathname === '/results' || location.pathname === '/analyze'
+    ? '/dashboard'
     : location.pathname;
 
   const pillNavStyle = {
@@ -126,8 +140,20 @@ export function Navbar() {
                 </Link>
               )}
               <CoralSpecularButton to="/analyze" size="sm">
-                Analyze an Offer
+                Analyze Offer
               </CoralSpecularButton>
+              <Link
+                to="/settings"
+                className={`inline-flex items-center justify-center rounded-lg border p-2 transition-colors ${
+                  location.pathname === '/settings'
+                    ? 'border-foreground bg-foreground text-white'
+                    : 'border-border bg-surface text-muted hover:border-foreground hover:text-foreground'
+                }`}
+                title="Account Settings"
+                aria-label="Account Settings"
+              >
+                <Settings className="h-4 w-4" />
+              </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -135,7 +161,7 @@ export function Navbar() {
                 title="Sign out"
               >
                 <LogOut className="h-4 w-4" />
-                <span className="sr-only sm:not-sr-only">Logout</span>
+                <span className="sr-only lg:not-sr-only">Logout</span>
               </button>
             </>
           ) : (
@@ -221,12 +247,36 @@ export function Navbar() {
                   Dashboard
                 </Link>
                 <Link
+                  to="/tracker"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-background"
+                >
+                  <ClipboardList className="h-4 w-4" />
+                  Application Tracker
+                </Link>
+                <Link
+                  to="/compare"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-background"
+                >
+                  <GitCompareArrows className="h-4 w-4" />
+                  Compare Offers
+                </Link>
+                <Link
                   to="/history"
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-background"
                 >
                   <History className="h-4 w-4" />
                   Assessment History
+                </Link>
+                <Link
+                  to="/awareness"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-background"
+                >
+                  <ShieldAlert className="h-4 w-4 text-primary" />
+                  Scam Awareness Centre
                 </Link>
                 <Link
                   to="/settings"
@@ -246,22 +296,32 @@ export function Navbar() {
                 </button>
               </>
             ) : (
-              <div className="mt-2 grid grid-cols-2 gap-2">
+              <>
                 <Link
-                  to="/login"
+                  to="/awareness"
                   onClick={() => setMobileOpen(false)}
-                  className="btn-outline text-center"
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-background"
                 >
-                  Login
+                  <ShieldAlert className="h-4 w-4 text-primary" />
+                  Scam Awareness Centre
                 </Link>
-                <Link
-                  to="/signup"
-                  onClick={() => setMobileOpen(false)}
-                  className="btn-coral text-center"
-                >
-                  Get Started
-                </Link>
-              </div>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="btn-outline text-center"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/signup"
+                    onClick={() => setMobileOpen(false)}
+                    className="btn-coral text-center"
+                  >
+                    Get Started
+                  </Link>
+                </div>
+              </>
             )}
           </div>
         </div>

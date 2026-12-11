@@ -31,13 +31,23 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/history" className="hover:text-foreground">
-                  Assessment History
+                <Link to="/tracker" className="hover:text-foreground">
+                  Application Tracker
                 </Link>
               </li>
               <li>
-                <Link to="/login" className="hover:text-foreground">
-                  Login / Sign Up
+                <Link to="/compare" className="hover:text-foreground">
+                  Compare Offers
+                </Link>
+              </li>
+              <li>
+                <Link to="/awareness" className="hover:text-foreground">
+                  Scam Awareness Centre
+                </Link>
+              </li>
+              <li>
+                <Link to="/history" className="hover:text-foreground">
+                  Assessment History
                 </Link>
               </li>
             </ul>

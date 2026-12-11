@@ -2,10 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
+  BookOpen,
   Check,
+  ClipboardList,
   Eye,
   FilePlus2,
   FolderSearch,
+  GitCompareArrows,
   RefreshCw,
   Search,
   Trash2,
@@ -258,6 +261,54 @@ export function DashboardPage() {
         </div>
       )}
 
+      {/* Platform Quick Access Tools */}
+      <section className="mt-6 grid gap-4 sm:grid-cols-3" aria-label="Verification Workspace Tools">
+        <Link
+          to="/tracker"
+          className="editorial-card flex items-start gap-3.5 p-4 transition-colors hover:border-foreground"
+        >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+            <ClipboardList className="h-4 w-4 text-primary" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="font-heading text-sm font-bold text-foreground">Application Tracker</p>
+            <p className="mt-0.5 text-xs text-muted">
+              Manage Saved, Applied, Interview, Selected &amp; Rejected stages.
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          to="/compare"
+          className="editorial-card flex items-start gap-3.5 p-4 transition-colors hover:border-foreground"
+        >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+            <GitCompareArrows className="h-4 w-4 text-primary" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="font-heading text-sm font-bold text-foreground">Compare Offers</p>
+            <p className="mt-0.5 text-xs text-muted">
+              Compare risk scores, stipends, duration, and learning value side by side.
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          to="/awareness"
+          className="editorial-card flex items-start gap-3.5 p-4 transition-colors hover:border-foreground"
+        >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+            <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="font-heading text-sm font-bold text-foreground">Scam Awareness Centre</p>
+            <p className="mt-0.5 text-xs text-muted">
+              Explore fraud playbooks, warning signs, and interactive verification quizzes.
+            </p>
+          </div>
+        </Link>
+      </section>
+
       {/* Search & Filter + Recent Reports */}
       <section className="mt-8 editorial-card">
         <div className="flex flex-col gap-4 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -334,6 +385,9 @@ export function DashboardPage() {
                         {title}
                       </h3>
                       <RiskBadge level={item.risk_level} />
+                      <span className="rounded border border-border bg-background px-2 py-0.5 text-[11px] font-semibold text-muted">
+                        {item.application_stage}
+                      </span>
                     </div>
                     <p className="mt-1 line-clamp-1 text-xs text-muted">{item.summary}</p>
                     <p className="mt-1.5 text-[11px] text-muted">
