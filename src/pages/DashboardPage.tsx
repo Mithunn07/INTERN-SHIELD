@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
+  ArrowRight,
   Check,
   ClipboardList,
   Eye,
@@ -263,43 +264,59 @@ export function DashboardPage() {
       )}
 
       {/* Platform Quick Access Tools */}
-      <section className="mt-6 grid gap-4 sm:grid-cols-2" aria-label="Verification Workspace Tools">
+      <section className="mt-6 flex flex-wrap gap-3.5" aria-label="Verification Workspace Tools">
         <OriginButton
+          variant="coral"
           onClick={() => navigate('/tracker')}
-          className="h-auto w-full justify-start rounded-xl border border-border bg-surface p-4 text-left tracking-normal hover:border-foreground"
+          className="w-full justify-between px-4 py-3 text-left sm:w-auto sm:min-w-[300px] sm:max-w-[360px]"
         >
-          <span className="flex w-full items-start gap-3.5 text-left">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background transition-colors group-hover:border-white/20 group-hover:bg-white/10 group-focus-visible:border-white/20 group-focus-visible:bg-white/10">
-              <ClipboardList className="h-4 w-4 text-primary" aria-hidden="true" />
+          <span className="flex items-center gap-3 text-left">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background transition-colors duration-300 group-data-[active=true]:border-white/25 group-data-[active=true]:bg-white/15">
+              <ClipboardList
+                className="h-4 w-4 text-primary transition-colors duration-300 group-data-[active=true]:text-white"
+                aria-hidden="true"
+              />
             </span>
             <span className="min-w-0">
               <span className="block font-heading text-sm font-bold text-current">
                 Application Tracker
               </span>
-              <span className="mt-0.5 block text-xs font-normal opacity-75">
-                Manage Saved, Applied, Interview, Selected &amp; Rejected stages.
+              <span className="mt-0.5 block text-xs font-normal text-muted transition-colors duration-300 group-data-[active=true]:text-white/90">
+                Track Saved to Selected stages
               </span>
             </span>
           </span>
+          <ArrowRight
+            className="h-4 w-4 shrink-0 text-muted transition-all duration-300 group-data-[active=true]:translate-x-0.5 group-data-[active=true]:text-white"
+            aria-hidden="true"
+          />
         </OriginButton>
 
         <OriginButton
+          variant="coral"
           onClick={() => navigate('/compare')}
-          className="h-auto w-full justify-start rounded-xl border border-border bg-surface p-4 text-left tracking-normal hover:border-foreground"
+          className="w-full justify-between px-4 py-3 text-left sm:w-auto sm:min-w-[300px] sm:max-w-[360px]"
         >
-          <span className="flex w-full items-start gap-3.5 text-left">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background transition-colors group-hover:border-white/20 group-hover:bg-white/10 group-focus-visible:border-white/20 group-focus-visible:bg-white/10">
-              <GitCompareArrows className="h-4 w-4 text-primary" aria-hidden="true" />
+          <span className="flex items-center gap-3 text-left">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background transition-colors duration-300 group-data-[active=true]:border-white/25 group-data-[active=true]:bg-white/15">
+              <GitCompareArrows
+                className="h-4 w-4 text-primary transition-colors duration-300 group-data-[active=true]:text-white"
+                aria-hidden="true"
+              />
             </span>
             <span className="min-w-0">
               <span className="block font-heading text-sm font-bold text-current">
                 Compare Offers
               </span>
-              <span className="mt-0.5 block text-xs font-normal opacity-75">
-                Compare risk scores, stipends, duration, and learning value side by side.
+              <span className="mt-0.5 block text-xs font-normal text-muted transition-colors duration-300 group-data-[active=true]:text-white/90">
+                Side-by-side risk &amp; stipend matrix
               </span>
             </span>
           </span>
+          <ArrowRight
+            className="h-4 w-4 shrink-0 text-muted transition-all duration-300 group-data-[active=true]:translate-x-0.5 group-data-[active=true]:text-white"
+            aria-hidden="true"
+          />
         </OriginButton>
       </section>
 
