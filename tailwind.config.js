@@ -7,6 +7,11 @@ export default {
         background: 'rgb(var(--background-rgb) / <alpha-value>)',
         surface: 'rgb(var(--surface-rgb) / <alpha-value>)',
         foreground: 'rgb(var(--foreground-rgb) / <alpha-value>)',
+        card: {
+          DEFAULT: 'rgb(var(--surface-rgb) / <alpha-value>)',
+          foreground: 'rgb(var(--foreground-rgb) / <alpha-value>)',
+        },
+        ring: 'var(--ic-ring, rgba(24, 24, 27, 0.2))',
         primary: {
           DEFAULT: 'rgb(var(--primary-rgb) / <alpha-value>)',
           hover: 'rgb(var(--primary-hover-rgb) / <alpha-value>)',

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   Check,
@@ -22,6 +22,7 @@ import { CoralSpecularButton } from '@/components/CoralSpecularButton';
 import { HoloSurface } from '@/components/HoloCard/HoloSurface';
 import MaskedHeading from '@/components/MaskedHeading/MaskedHeading';
 import HoldButton from '@/components/HoldButton/HoldButton';
+import { OriginButton } from '@/components/ui/origin-button';
 import type { RiskLevel, SavedAssessmentRecord } from '@/types/assessment';
 import { formatShortDate } from '@/utils/riskFormatting';
 
@@ -35,6 +36,7 @@ const FILTER_OPTIONS: ('All' | RiskLevel)[] = [
 
 export function DashboardPage() {
   const { user, isConfigured } = useAuth();
+  const navigate = useNavigate();
   const [records, setRecords] = useState<SavedAssessmentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -262,35 +264,43 @@ export function DashboardPage() {
 
       {/* Platform Quick Access Tools */}
       <section className="mt-6 grid gap-4 sm:grid-cols-2" aria-label="Verification Workspace Tools">
-        <Link
-          to="/tracker"
-          className="editorial-card flex items-start gap-3.5 p-4 transition-colors hover:border-foreground"
+        <OriginButton
+          onClick={() => navigate('/tracker')}
+          className="h-auto w-full justify-start rounded-xl border border-border bg-surface p-4 text-left tracking-normal hover:border-foreground"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
-            <ClipboardList className="h-4 w-4 text-primary" aria-hidden="true" />
-          </div>
-          <div>
-            <p className="font-heading text-sm font-bold text-foreground">Application Tracker</p>
-            <p className="mt-0.5 text-xs text-muted">
-              Manage Saved, Applied, Interview, Selected &amp; Rejected stages.
-            </p>
-          </div>
-        </Link>
+          <span className="flex w-full items-start gap-3.5 text-left">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background transition-colors group-hover:border-white/20 group-hover:bg-white/10 group-focus-visible:border-white/20 group-focus-visible:bg-white/10">
+              <ClipboardList className="h-4 w-4 text-primary" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-heading text-sm font-bold text-current">
+                Application Tracker
+              </span>
+              <span className="mt-0.5 block text-xs font-normal opacity-75">
+                Manage Saved, Applied, Interview, Selected &amp; Rejected stages.
+              </span>
+            </span>
+          </span>
+        </OriginButton>
 
-        <Link
-          to="/compare"
-          className="editorial-card flex items-start gap-3.5 p-4 transition-colors hover:border-foreground"
+        <OriginButton
+          onClick={() => navigate('/compare')}
+          className="h-auto w-full justify-start rounded-xl border border-border bg-surface p-4 text-left tracking-normal hover:border-foreground"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
-            <GitCompareArrows className="h-4 w-4 text-primary" aria-hidden="true" />
-          </div>
-          <div>
-            <p className="font-heading text-sm font-bold text-foreground">Compare Offers</p>
-            <p className="mt-0.5 text-xs text-muted">
-              Compare risk scores, stipends, duration, and learning value side by side.
-            </p>
-          </div>
-        </Link>
+          <span className="flex w-full items-start gap-3.5 text-left">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background transition-colors group-hover:border-white/20 group-hover:bg-white/10 group-focus-visible:border-white/20 group-focus-visible:bg-white/10">
+              <GitCompareArrows className="h-4 w-4 text-primary" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-heading text-sm font-bold text-current">
+                Compare Offers
+              </span>
+              <span className="mt-0.5 block text-xs font-normal opacity-75">
+                Compare risk scores, stipends, duration, and learning value side by side.
+              </span>
+            </span>
+          </span>
+        </OriginButton>
       </section>
 
       {/* Search & Filter + Recent Reports */}
